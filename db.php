@@ -199,9 +199,11 @@ try {
     ");
 
     // 初期管理者パスワードの設定（存在しない場合）
+    // 固定の初期値は公開リポジトリに載るため使わない。推測できないランダム値を入れる
+    // （新規DBでは管理画面に入れなくなるので、その場合はサーバー上でハッシュを設定する）
     $stmt = $pdo->query("SELECT value FROM settings WHERE key = 'admin_password'");
     if (!$stmt->fetch()) {
-        $initialAdminPassword = 'luxewave2025';
+        $initialAdminPassword = bin2hex(random_bytes(24));
         $hashedPassword = password_hash($initialAdminPassword, PASSWORD_DEFAULT);
         $insertStmt = $pdo->prepare("INSERT INTO settings (key, value) VALUES ('admin_password', ?)");
         $insertStmt->execute([$hashedPassword]);

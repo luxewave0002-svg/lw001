@@ -103,17 +103,9 @@ if (!isset($_SESSION['is_admin']) || $_SESSION['is_admin'] !== true) {
         } elseif ($email === $currentAdminEmail) {
             // マスター管理者（settingsテーブルのアドレス）
             $isPasswordCorrect = false;
-            if ($currentAdminPasswordHash) {
-                if (password_verify($password, $currentAdminPasswordHash)) {
-                    $isPasswordCorrect = true;
-                } elseif ($password === 'luxewave2025') {
-                    // 初期パスワードの救済措置 (DBにハッシュがない場合や、リセット直後など)
-                    $isPasswordCorrect = true;
-                }
-            } else {
-                if ($password === 'luxewave2025') {
-                    $isPasswordCorrect = true;
-                }
+            // 固定の救済パスワードは廃止（公開リポジトリに載っていたため）。DBのハッシュ照合のみ
+            if ($currentAdminPasswordHash && password_verify($password, $currentAdminPasswordHash)) {
+                $isPasswordCorrect = true;
             }
 
             if ($isPasswordCorrect) {
@@ -231,12 +223,7 @@ if (isset($_SESSION['is_admin']) && $_SESSION['is_admin'] === true) {
             $message_class = 'error';
         } elseif ($newAdminEmail && $password) {
             $isPasswordCorrect = false;
-            if ($currentAdminPasswordHash) {
-                if (password_verify($password, $currentAdminPasswordHash)) $isPasswordCorrect = true;
-                if (!$isPasswordCorrect && ($password === 'luxewave2025')) $isPasswordCorrect = true;
-            } else {
-                if ($password === 'luxewave2025') $isPasswordCorrect = true;
-            }
+            if ($currentAdminPasswordHash && password_verify($password, $currentAdminPasswordHash)) $isPasswordCorrect = true;
 
             if ($isPasswordCorrect) {
                 try {
@@ -278,12 +265,7 @@ if (isset($_SESSION['is_admin']) && $_SESSION['is_admin'] === true) {
             $message_class = 'error';
         } elseif ($currentPassword && $newPassword) {
             $isPasswordCorrect = false;
-            if ($currentAdminPasswordHash) {
-                if (password_verify($currentPassword, $currentAdminPasswordHash)) $isPasswordCorrect = true;
-                if (!$isPasswordCorrect && ($currentPassword === 'luxewave2025')) $isPasswordCorrect = true;
-            } else {
-                if ($currentPassword === 'luxewave2025') $isPasswordCorrect = true;
-            }
+            if ($currentAdminPasswordHash && password_verify($currentPassword, $currentAdminPasswordHash)) $isPasswordCorrect = true;
 
             if ($isPasswordCorrect) {
                 try {
